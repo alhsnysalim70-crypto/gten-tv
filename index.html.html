@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg-dark: #06080d;
+      --sidebar-bg: #0c1018;
+      --card-bg: #141a26;
+      --card-hover: #1d2638;
+      --border: rgba(255, 255, 255, 0.09);
+      --accent: #3b82f6;
+      --accent-light: #60a5fa;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 80% 0%, rgba(59, 130, 246, 0.16), transparent 45%),
+        radial-gradient(circle at 10% 100%, rgba(16, 185, 129, 0.10), transparent 40%);
+      color: var(--text);
+      font-family: sans-serif;
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+    .sidebar {
+      width: 80px; background: var(--sidebar-bg); border-left: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; padding: 24px 0; gap: 16px;
+    }
+    .brand-mark {
+      width: 44px; height: 44px; border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; margin-bottom: 12px; color: #fff;
+    }
+    .side-btn {
+      width: 48px; height: 48px; border-radius: 14px; background: transparent;
+      border: 2px solid transparent; color: var(--muted);
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .side-btn.active { background: rgba(59, 130, 246, 0.2); color: var(--accent-light); }
+    .side-spacer { flex: 1; }
+    .main { flex: 1; display: flex; flex-direction: column; padding: 22px 36px; overflow: hidden; }
+    .top-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; min-height: 50px; }
+    .welcome-badge {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(96, 165, 250, 0.35);
+      padding: 9px 18px; border-radius: 999px;
+      opacity: 0; transform: translateY(-8px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .welcome-badge.visible { opacity: 1; transform: translateY(0); }
+    .welcome-dot { width: 9px; height: 9px; border-radius: 50%; background: #34d399; }
+    .welcome-text { font-size: 15px; font-weight: 700; }
+    .welcome-sub { font-size: 12px; color: #93c5fd; }
+    .clock { font-size: 22px; font-weight: 700; }
+    .hero-banner {
+      background: linear-gradient(115deg, #111827 0%, #172554 55%, #0f172a 100%);
+      border: 1px solid var(--border); border-radius: 20px; padding: 20px 28px;
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;
+    }
+    .hero-content h1 { font-size: 22px; margin-bottom: 6px; }
+    .hero-content p { color: #cbd5e1; font-size: 13px; margin-bottom: 14px; }
+    .hero-btns { display: flex; gap: 10px; }
+    .btn {
+      padding: 9px 18px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      border: 2px solid transparent; transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .btn-white { background: #fff; color: #090d16; }
+    .btn-ghost { background: rgba(255,255,255,0.09); color: #fff; border-color: var(--border); }
+    .ram-box {
+      background: rgba(0,0,0,0.3); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 18px; min-width: 190px;
+    }
+    .ram-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .ram-bg { height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
+    .ram-fill { height: 100%; width: 45%; background: #34d399; transition: width 0.25s ease; }
+    .ram-note { font-size: 12px; color: #34d399; font-weight: 700; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+    .row-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; color: #e2e8f0; }
+    .apps-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 18px; }
+    .tile {
+      background: var(--card-bg); border: 2px solid var(--border); border-radius: 16px;
+      padding: 16px; height: 118px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease;
+    }
+    .tile-icon {
+      width: 40px; height: 40px; border-radius: 11px; display: flex;
+      align-items: center; justify-content: center; font-weight: 800; font-size: 16px;
+    }
+    .tile-name { font-size: 15px; font-weight: 700; }
+    .tile-meta { font-size: 11px; color: var(--muted); }
+    .bg-play { background: linear-gradient(135deg, #0ea5e9, #10b981); color: #fff; }
+    .bg-yt { background: #dc2626; color: #fff; }
+    .bg-nf { background: #b91c1c; color: #fff; }
+    .bg-sh { background: #0284c7; color: #fff; }
+    .bg-ch { background: #2563eb; color: #fff; }
+    .bg-tv { background: #4f46e5; color: #fff; }
+    .bg-hdmi { background: #334155; color: #38bdf8; }
+    .bg-files { background: #d97706; color: #fff; }
+    .focusable:focus {
+      outline: none; transform: scale(1.05); border-color: #ffffff !important;
+      background-color: var(--card-hover);
+    }
+    .btn-white.focusable:focus { background-color: #e2e8f0; }
+    #toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; border: 1px solid var(--accent-light); color: #fff;
+      padding: 8px 20px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      opacity: 0; transition: opacity 0.15s ease;
+    }
+    #toast.show { opacity: 1; }
+    svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand-mark">TV</div>
+    <button class="side-btn focusable active" tabindex="0" data-view="home" title="الرئيسية">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+    </button>
+    <button class="side-btn focusable" tabindex="0" data-view="inputs" title="المداخل">
+      <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
+    </button>
+    <div class="side-spacer"></div>
+    <button class="side-btn focusable" tabindex="0" data-sys="wifi" title="الواي فاي">
+      <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+    </button>
+    <button class="side-btn focusable" tabindex="0" data-sys="settings" title="الإعدادات">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </aside>
+
+  <main class="main">
+    <header class="top-header">
+      <div class="welcome-badge" id="welcome-badge">
+        <div class="welcome-dot"></div>
+        <div>
+          <div class="welcome-text" id="welcome-greeting">أهلاً بك مجدداً</div>
+          <div class="welcome-sub">نتمنى لك مشاهدة ممتعة</div>
+        </div>
+      </div>
+      <div class="clock" id="clock">--:--</div>
+    </header>
+
+    <section class="hero-banner">
+      <div class="hero-content">
+        <h1>شاشتك الذكية • سريعة وبدون إعلانات</h1>
+        <p>وصول مباشر لتطبيقات Google وملفاتك ومداخل التلفاز بأقل استهلاك للذاكرة</p>
+        <div class="hero-btns">
+          <button class="btn btn-white focusable" tabindex="0"
+            data-pkgs="com.android.vending,com.aurora.store,cm.aptoide.pt" data-title="متجر التطبيقات">فتح المتجر</button>
+          <button class="btn btn-ghost focusable" tabindex="0" id="boost-btn">تحرير الرام الآن</button>
+        </div>
+      </div>
+      <div class="ram-box">
+        <div class="ram-label"><span>استهلاك الرام</span><span id="ram-pct">--%</span></div>
+        <div class="ram-bg"><div class="ram-fill" id="ram-bar"></div></div>
+        <div class="ram-note" id="ram-note">جاهز للعمل</div>
+      </div>
+    </section>
+
+    <section class="view-section active" id="view-home">
+      <div class="row-title">التطبيقات الأساسية</div>
+      <div class="apps-row">
+        <div class="tile focusable" tabindex="0" data-pkgs="com.android.vending,com.aurora.store" data-title="Google Play / Aurora">
+          <div class="tile-icon bg-play">▶</div>
+          <div><div class="tile-name">Google Play</div><div class="tile-meta">متجر التطبيقات</div></div>
+        </div>
+        <div class="tile focusable" tabindex="0" data-pkgs="com.teamsmart.videomanager.tv,com.liskovsoft.smarttubetv.beta,com.google.android.youtube.tv,com.google.android.youtube" data-title="YouTube">
+          <div class="tile-icon bg-yt">YT</div>
+          <div><div class="tile-name">YouTube</div><div class="tile-meta">SmartTube / يوتيوب</div></div>
+        </div>
+        <div class="tile focusable" tabindex="0" data-pkgs="com.netflix.ninja,com.netflix.mediaclient" data-title="Netflix">
+          <div class="tile-icon bg-nf">N</div>
+          <div><div class="tile-name">Netflix</div><div class="tile-meta">أفلام ومسلسلات</div></div>
+        </div>
+        <div class="tile focusable" tabindex="0" data-pkgs="net.mbc.shahid,com.shahid.tv" data-title="Shahid">
+          <div class="tile-icon bg-sh">ش</div>
+          <div><div class="tile-name">Shahid</div><div class="tile-meta">مسلسلات وقنوات</div></div>
+        </div>
+        <div class="tile focusable" tabindex="0" data-pkgs="com.android.chrome,com.brave.browser,org.mozilla.tv.firefox" data-title="المتصفح">
+          <div class="tile-icon bg-ch">C</div>
+          <div><div class="tile-name">Chrome</div><div class="tile-meta">تصفح الإنترنت</div></div>
+        </div>
+      </div>
+
+      <div class="row-title">المصادر والأدوات</div>
+      <div class="apps-row">
+        <div class="tile focusable" tabindex="0" data-pkgs="com.nst.iptvsmarterstvbox,ar.tvplayer.tv,com.nathnetwork.xciptv" data-title="IPTV">
+          <div class="tile-icon bg-tv">IP</div>
+          <div><div class="tile-name">IPTV</div><div class="tile-meta">القنوات المباشرة</div></div>
+        </div>
+        <div class="tile focusable" tabindex="0" data-pkgs="com.android.documentsui,com.estrongs.android.pop,com.lonelycatgames.Xplore" data-title="الملفات">
+          <div class="tile-icon bg-files">📁</div>
+          <div><div class="tile-name">الملفات USB</div><div class="tile-meta">تصفح الفلاشة</div></div>
+        </div>
+        <div class="tile focusable" tabindex="0" data-pkgs="com.mstar.tv.tvplayer.ui,com.mediatek.wwtv.tvcenter" data-title="الرسيفر ومداخل الشاشة">
+          <div class="tile-icon bg-hdmi">TV</div>
+          <div><div class="tile-name">الرسيفر / HDMI</div><div class="tile-meta">مصادر التلفاز</div></div>
+        </div>
+        <div class="tile focusable" tabindex="0" data-sys="wifi">
+          <div class="tile-icon bg-hdmi">📶</div>
+          <div><div class="tile-name">Wi-Fi</div><div class="tile-meta">إعدادات الشبكة</div></div>
+        </div>
+        <div class="tile focusable" tabindex="0" data-sys="settings">
+          <div class="tile-icon bg-hdmi">⚙</div>
+          <div><div class="tile-name">الإعدادات</div><div class="tile-meta">ضبط النظام</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view-section" id="view-inputs">
+      <div class="row-title">مصادر العرض ومداخل التلفاز</div>
+      <div class="apps-row">
+        <div class="tile focusable" tabindex="0" data-hint="اضغط زر Source / Input بالريموت لاختيار HDMI 1">
+          <div class="tile-icon bg-hdmi">H1</div><div><div class="tile-name">HDMI 1</div><div class="tile-meta">مدخل خارجي</div></div>
+        </div>
+        <div class="tile focusable" tabindex="0" data-hint="اضغط زر Source / Input بالريموت لاختيار HDMI 2">
+          <div class="tile-icon bg-hdmi">H2</div><div><div class="tile-name">HDMI 2</div><div class="tile-meta">مدخل خارجي</div></div>
+        </div>
+        <div class="tile focusable" tabindex="0" data-pkgs="com.mstar.tv.tvplayer.ui,com.mediatek.wwtv.tvcenter" data-title="الرسيفر الداخلي">
+          <div class="tile-icon bg-tv">TV</div><div><div class="tile-name">الرسيفر الداخلي</div><div class="tile-meta">قنوات التلفاز</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    const badge = document.getElementById('welcome-badge');
+    const greet = document.getElementById('welcome-greeting');
+    const clockEl = document.getElementById('clock');
+    const toast = document.getElementById('toast');
+    let toastTimer;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function updateClockAndRam() {
+      const d = new Date();
+      const h = d.getHours();
+      clockEl.textContent = String(h).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+      greet.textContent = (h >= 5 && h < 12) ? 'أهلاً بك • صباح الخير' : (h < 18 ? 'أهلاً بك • طاب يومك' : 'أهلاً بك • مساء الخير');
+      if (window.AndroidBridge) {
+        const p = AndroidBridge.getRamPercent();
+        document.getElementById('ram-pct').textContent = p + '%';
+        document.getElementById('ram-bar').style.width = p + '%';
+      }
+    }
+
+    window.onTvWakeUp = function() {
+      updateClockAndRam();
+      badge.classList.remove('visible');
+      setTimeout(() => badge.classList.add('visible'), 120);
+    };
+
+    updateClockAndRam();
+    setInterval(updateClockAndRam, 15000);
+
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-view]').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('view-' + btn.dataset.view).classList.add('active');
+      });
+    });
+
+    document.getElementById('boost-btn').addEventListener('click', () => {
+      if (window.AndroidBridge) {
+        const p = AndroidBridge.boostRam();
+        document.getElementById('ram-pct').textContent = p + '%';
+        document.getElementById('ram-bar').style.width = p + '%';
+        document.getElementById('ram-note').textContent = 'تم تحرير الذاكرة!';
+        showToast('تم تنظيف الخلفية • استهلاك الرام الآن ' + p + '%');
+      }
+    });
+
+    document.querySelectorAll('[data-pkgs]').forEach(el => {
+      el.addEventListener('click', () => {
+        if (window.AndroidBridge) {
+          showToast(AndroidBridge.launchAny(el.dataset.pkgs, el.dataset.title));
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-sys]').forEach(el => {
+      el.addEventListener('click', () => {
+        if (!window.AndroidBridge) return;
+        if (el.dataset.sys === 'wifi') AndroidBridge.openWifi();
+        if (el.dataset.sys === 'settings') AndroidBridge.openSettings();
+      });
+    });
+
+    document.querySelectorAll('[data-hint]').forEach(el => {
+      el.addEventListener('click', () => showToast(el.dataset.hint));
+    });
+
+    const first = document.querySelector('#view-home .tile');
+    if (first) first.focus();
+
+    window.handleRemoteKey = function(key) {
+      const active = document.activeElement;
+      if (key === 'Back') {
+        const homeBtn = document.querySelector('[data-view="home"]');
+        if (homeBtn && !homeBtn.classList.contains('active')) homeBtn.click();
+        return;
+      }
+      if (key === 'Enter' && active && active.classList.contains('focusable')) {
+        active.click();
+        return;
+      }
+      const visible = Array.from(document.querySelectorAll('.focusable')).filter(el => el.offsetParent !== null);
+      if (!active || !active.classList.contains('focusable')) {
+        if (visible[0]) visible[0].focus();
+        return;
+      }
+      const r1 = active.getBoundingClientRect();
+      const c1 = { x: r1.left + r1.width / 2, y: r1.top + r1.height / 2 };
+      let best = null, bestScore = Infinity;
+      for (const el of visible) {
+        if (el === active) continue;
+        const r2 = el.getBoundingClientRect();
+        const c2 = { x: r2.left + r2.width / 2, y: r2.top + r2.height / 2 };
+        const dx = c2.x - c1.x, dy = c2.y - c1.y;
+        let ok = false, p = 0, s = 0;
+        if (key === 'ArrowRight' && dx > 10) { ok = true; p = dx; s = Math.abs(dy); }
+        else if (key === 'ArrowLeft' && dx < -10) { ok = true; p = -dx; s = Math.abs(dy); }
+        else if (key === 'ArrowDown' && dy > 10) { ok = true; p = dy; s = Math.abs(dx); }
+        else if (key === 'ArrowUp' && dy < -10) { ok = true; p = -dy; s = Math.abs(dx); }
+        if (ok) {
+          const score = p + s * 2.2;
+          if (score < bestScore) { bestScore = score; best = el; }
+        }
+      }
+      if (best) best.focus();
+    };
+  </script>
+</body>
+</html>
